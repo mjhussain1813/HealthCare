@@ -16,6 +16,10 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true)
   const [userProfile, setUserProfile] = useState(null)
 
+  // Public app URL used in auth emails (confirmation / password reset)
+  // Prefer env variable; fallback to the deployed URL, then current origin
+  const appUrl = process.env.REACT_APP_SITE_URL || 'https://health-care-alpha-seven.vercel.app' || window.location.origin
+
   // Simple timeout helper to prevent hangs on reload
   const withTimeout = (promise, ms, label = 'operation') => {
     return Promise.race([
@@ -100,7 +104,15 @@ export const AuthProvider = ({ children }) => {
 
   const signUp = async (email, password, userData) => {
     try {
-      const { data, error } = await authHelpers.signUp(email, password, userData)
+      // Ensure confirmation emails redirect to the deployed site (not localhost)
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: userData,
+          emailRedirectTo: `${appUrl}/login`
+        }
+      })
       if (error) throw error
       return { data, error: null }
     } catch (error) {
@@ -154,7 +166,7 @@ export const AuthProvider = ({ children }) => {
   const resetPassword = async (email) => {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`
+        redirectTo: `${appUrl}/reset-password`
       })
       if (error) throw error
       return { error: null }

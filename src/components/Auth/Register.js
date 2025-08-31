@@ -97,13 +97,15 @@ const Register = () => {
         if (formData.userType === 'patient') {
           const { error: profileError } = await patientService.create(profileData)
           if (profileError) {
-            console.error('Profile creation error:', profileError)
-            setError('Account created but profile setup failed. Please contact support.')
-            return
+            console.error('Profile creation error (non-blocking):', profileError)
+            // Show success message instead of failure; user will complete profile after email confirmation
+            setSuccess('Account created! Please check your email and confirm to finish setting up your profile. You can complete profile details after login.')
           }
         }
 
-        setSuccess('Registration successful! Please check your Gmail inbox and confirm your email address. You will be redirected to the website after confirmation.')
+        if (!success) {
+          setSuccess('Registration successful! Please check your Gmail inbox and confirm your email address. You will be redirected to the website after confirmation.')
+        }
         
         // Redirect to login after successful registration
         setTimeout(() => {
